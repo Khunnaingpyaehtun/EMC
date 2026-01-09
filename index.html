@@ -1,0 +1,807 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  Menu, X, ChevronDown, Phone, Mail, MapPin, 
+  BookOpen, Newspaper, Heart, 
+  Users, Target, Award, Send, Save, Trash2,
+  Facebook, Youtube, ExternalLink, ArrowLeft, Globe,
+  Download, ShieldCheck, DollarSign, CreditCard, History, Scale,
+  ArrowRight, Activity, Flag, Info, Map as MapIcon, Share2, Wrench
+} from 'lucide-react';
+
+// --- DATA & TRANSLATIONS (Defined outside to ensure stability) ---
+
+const contactEmail = "emc.mdy2023@gmail.com";
+const facebookUrl = "https://www.facebook.com/emcmandalay";
+
+const t = {
+  home: { mm: 'ပင်မ', en: 'Home' },
+  about: { mm: 'ကျွန်ုပ်တို့အကြောင်း', en: 'About Us' },
+  activity: { mm: 'လှုပ်ရှားမှုများ', en: 'Activity' },
+  partnership: { mm: 'ပူးပေါင်းဆောင်ရွက်မှု', en: 'Partnership' },
+  contact: { mm: 'ဆက်သွယ်ရန်', en: 'Contact Us' },
+  donate: { mm: 'လှူဒါန်းရန်', en: 'Donate Now' },
+  whoWeAre: { mm: 'ကျွန်ုပ်တို့သည် မည်သူနည်း', en: 'Who we are' },
+  vision: { mm: 'မျှော်မှန်းချက်', en: 'Vision' },
+  mission: { mm: 'လုပ်ငန်းစဉ်များ', en: 'Missions' },
+  values: { mm: 'တန်ဖိုးထားချက်များ', en: 'Core Values' },
+  reports: { mm: 'အစီရင်ခံစာများ', en: 'Reports' },
+  news: { mm: 'သတင်းများ', en: 'News' },
+  workWithUs: { mm: 'ကျွန်ုပ်တို့နှင့် လက်တွဲရန်', en: 'Work with us' },
+  donationInfo: { mm: 'အလှူငွေဆိုင်ရာ အချက်အလက်', en: 'Donation Info' },
+  readMore: { mm: 'ဆက်လက်ဖတ်ရှုရန်', en: 'Read More' },
+  heroTitle: { mm: 'မန္တလေးဒေသ အရေးပေါ်တုံ့ပြန်မှုကော်မတီ', en: 'Emergency Management Committee (Mandalay)' },
+  heroSub: { mm: 'ပြည်သူမှသည် ပြည်သူဆီသို့...', en: 'From the People, To the People...' },
+  fundStat: { mm: 'လှူဒါန်းခဲ့သော ရံပုံငွေ', en: 'Funds Donated' },
+  townships: { mm: 'မြို့နယ်များ', en: 'Townships' },
+  reportStat: { mm: 'အစီရင်ခံစာများ', en: 'Reports Issued' },
+  mapTitle: { mm: 'မန္တလေးတိုင်းဒေသကြီး မြေပုံ', en: 'Mandalay Region Map' },
+  backToNews: { mm: 'သတင်းများသို့ ပြန်သွားရန်', en: 'Back to News' },
+  resourceSharing: { mm: 'အရင်းအမြစ်များ မျှဝေခြင်း', en: 'Resource Sharing' },
+  technicalSupport: { mm: 'နည်းပညာဆိုင်ရာ ပံ့ပိုးမှု', en: 'Technical Support' },
+  proposalTitle: { mm: 'ပူးပေါင်းဆောင်ရွက်ရန် အဆိုပြုလွှာ', en: 'Collaboration Proposal' },
+  proposalName: { mm: 'အဖွဲ့အစည်း အမည်', en: 'Organization Name' },
+  proposalEmail: { mm: 'ဆက်သွယ်ရန် အီးမေးလ်', en: 'Official Email' },
+  proposalDesc: { mm: 'ပူးပေါင်းဆောင်ရွက်လိုသော ပုံစံ', en: 'How can we work together?' },
+  bankDetails: { mm: 'ဘဏ်နှင့် ဝေါလက် အချက်အလက်များ', en: 'Bank & Wallet Details' },
+  transparency: { mm: 'ပွင့်လင်းမြင်သာမှုနှင့် တာဝန်ခံမှု', en: 'Transparency & Accountability' },
+  transDesc: { mm: 'ကျွန်ုပ်တို့ထံ လှူဒါန်းလာသော အလှူငွေအားလုံးကို စနစ်တကျ စီမံခန့်ခွဲပြီး ပွင့်လင်းမြင်သာမှုရှိသော ဘဏ္ဍာရေးအစီရင်ခံစာများကို ပုံမှန်ထုတ်ပြန်ပေးလျက်ရှိပါသည်။', en: 'We manage all donations systematically and publish monthly transparency reports for public audit.' },
+  auditBtn: { mm: 'စာရင်းစစ် အစီရင်ခံစာများ ကြည့်ရန်', en: 'View Audit Reports' },
+  submitInquiry: { mm: 'အဆိုပြုလွှာ တင်သွင်းရန်', en: 'Submit Inquiry' },
+  districts: { mm: 'မြို့နယ်ခရိုင်များ', en: 'Regional Districts' },
+  hotline: { mm: 'အရေးပေါ် ဖုန်းနံပါတ်', en: 'Emergency Hotline' },
+  sendMessage: { mm: 'မက်ဆေ့ခ်ျ ပို့ရန်', en: 'Send Message' },
+  collabTitle: { mm: 'EMC နှင့် ပူးပေါင်းဆောင်ရွက်ရန်', en: 'Collaborate with EMC' },
+  collabDesc: { mm: 'EMC သည် မဟာဗျူဟာမြောက် ပူးပေါင်းဆောင်ရွက်မှုများကို အမြဲကြိုဆိုလျက်ရှိပါသည်။', en: 'Strategic collaborations to channel aid and protection effectively.' },
+  fullName: { mm: 'အမည်အပြည့်အစုံ', en: 'Full Name' },
+  messagePlace: { mm: 'သင့်မက်ဆေ့ခ်ျ...', en: 'How can we assist you?' },
+  dispatch: { mm: 'ပေးပို့မည်', en: 'Dispatch' }
+};
+
+const newsData = [
+  { 
+    id: 1, 
+    title: { mm: 'ကျေးရွာများ၌ လေကြောင်းရန် ကာကွယ်ရေးစနစ်အတွက် စကားပြောစက်များ ထောက်ပံ့ခြင်း', en: 'Walkie-Talkie Donation for Early Warning Systems in Villages' }, 
+    date: '2024-06-23', 
+    image: 'https://images.unsplash.com/photo-1590483734724-383b9fef8bf0?auto=format&fit=crop&q=80&w=800',
+    content: {
+      mm: 'ကျေးရွာများ၌ လေကြောင်းရန် ကာကွယ်ရေးစနစ် (Early Warning System) တွင် အသုံးပြုရန် (Walkie-Talkie) စကားပြောစက် (၁၆၇) စက်ကို ဇွန်လ (၂၃) ရက်တွင် EMC ၏ တာဝန်ရှိသူများက သက်ဆိုင်ရာ နယ်မြေတာဝန်ခံများထံသို့ ပေးအပ်ကူညီခဲ့ကြပါသည်။\n\nဤထောက်ပံ့မှုသည် ဒေသခံပြည်သူများ အချိန်မီ သတင်းရရှိစေရန်နှင့် ဘေးကင်းရာသို့ ရှောင်တိမ်းနိုင်ရန် ရည်ရွယ်ပါသည်။',
+      en: 'To support Early Warning Systems in rural areas, EMC officials distributed 167 walkie-talkies on June 23 to regional team leaders. This support aims to ensure timely communication and safety for local communities during potential air threats.'
+    }
+  },
+  { 
+    id: 2, 
+    title: { mm: '“စုပေါင်းအားဖြင့် EMCမှ ကူညီပံ့ပိုးသည်” - မတ္တရာမြို့နယ် စစ်ရှောင်ပြည်သူများသို့ မိုးကာများ ထောက်ပံ့ခြင်း', en: '“Stronger Together”: EMC Supports IDPs in Madaya Township' }, 
+    date: '2024-07-10', 
+    image: 'https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&q=80&w=800',
+    content: {
+      mm: 'မန္တလေးဒေသ၊ မတ္တရာမြို့နယ်အတွင်းရှိ ကျေးရွာ (၁၀) ရွာမှ စစ်ရှောင်ပြည်သူများသို့ ယာယီတဲများဆောက်လုပ်ရာတွင် လိုအပ်နေသော မိုးကာများကို "Rotary Club of Fun Sun Set (USA) Donation" မှ လှူဒါန်းမှုကို Emergency Management Committee-Mandalay (EMC-Mdy) မှတဆင့် မျှဝေထောက်ပံ့ခဲ့ကြပါသည်။\n\nတော်လှန်ပြည်သူများအတွက် လိုအပ်ချက်များကို ဆက်လက်မျှဝေနိုင်ရေးအတွက် စီစဉ်ဆောင်ရွက်လျက်ရှိပါသည်။',
+      en: 'Through a donation from the "Rotary Club of Fun Sun Set (USA)", EMC-Mandalay distributed tarpaulins for temporary shelters to IDPs from 10 villages in Madaya township. We are continuously organizing efforts to share more resources.'
+    }
+  },
+  { 
+    id: 3, 
+    title: { mm: 'လေကြောင်းတိုက်ခိုက်ခံရမှုကြောင့် သေဆုံးသွားသော မိသားစုဝင်များအား EMC မှ ထောက်ပံ့ကူညီမှု', en: 'EMC Provides Aid to Families of Air Attack Victims in Myingyan' }, 
+    date: '2024-09-27', 
+    image: 'https://images.unsplash.com/photo-1544027994-3fd56943ef53?auto=format&fit=crop&q=80&w=800',
+    content: {
+      mm: 'မန္တလေးဒေသ၊ မြင်းခြံခရိုင်အတွင်းရှိ ကျေးရွာများကို ဩဂုတ်လနှင့် စက်တင်ဘာလအတွင်း လေကြောင်းတိုက်ခိုက်ခြင်းနှင့် လက်နက်ကြီးဖြင့် ပစ်ခတ်မှုများကြောင့် ကျေးရွာနေပြည်သူအချို့ သေဆုံးခဲ့ရပါသည်။\n\nထို့ကြောင့် Emergency Management Committee Mandalay (EMC-Mdy) သည် စက်တင်ဘာလ (၂၇) ရက်နေ့တွင် သေဆုံးသူ (၁၄) ဦးအတွက် တစ်ဦးလျှင် (၅၀၀,၀၀၀) ကျပ်နှုန်းဖြင့် သေဆုံးသူများ၏ မိသားစုဝင်များထံသို့ EMC-Mdy လူ/စာနာ နယ်မြေတာဝန်ခံများမှ သွားရောက်ပေးအပ်ကူညီခဲ့ပါသည်။',
+      en: 'Following air attacks in Myingyan District during August and September, several civilians lost their lives. On September 27, EMC-Mandalay provided 500,000 MMK each to the families of 14 victims to support their urgent needs.'
+    }
+  },
+  { 
+    id: 4, 
+    title: { mm: 'ငလျင်တလပြည့် ထောက်ပံ့မှုအခြေအနေကို ပြည်သူလူထုထံ တင်ပြခြင်း', en: 'One-Month Earthquake Relief Progress Report to the Public' }, 
+    date: '2025-04-29', 
+    image: 'https://images.unsplash.com/photo-1504813184591-01572f98c85f?auto=format&fit=crop&q=80&w=800',
+    content: {
+      mm: 'မတ်လ ၂၈ ရက်နေ့တွင် မြန်မာနိုင်ငံအလယ်ပိုင်းကို ဗဟိုပြုလှုပ်ခတ်သွားသော ၇.၇ ပြင်းအားရှိ ငလျင်ကြီးကြောင့် မန္တလေးဒေသတွင် ပြည်သူလူထုအများအပြား ထိခိုက်သေဆုံးခဲ့ရပါသည်။\n\nEMC အနေဖြင့် မန္တလေးမြို့ပေါ်၊ မန္တလေးဒေသအတွင်းမှ အခြားမြို့နယ်များ၊ စိုးမိုးနယ်မြေနှင့် လွတ်မြောက်နယ်မြေများတွင် ငလျင်ဒဏ်သင့်ပြည်သူလူထုအတွက် တလအတွင်း ကူညီထောက်ပံ့ခဲ့မှုများကို တင်ပြအပ်ပါသည်။',
+      en: 'A report on the relief efforts following the 7.7 magnitude earthquake on March 28. EMC presents a summary of assistance provided during the first month to affected populations across Mandalay and surrounding areas.'
+    }
+  }
+];
+
+const reportsData = [
+  { id: 1, title: { mm: '၂၀၂၃ ခုနှစ် နှစ်ပတ်လည် အစီရင်ခံစာ', en: 'Annual Report 2023' }, date: '2023-12-31', type: 'Annual', size: '2.4 MB' },
+  { id: 2, title: { mm: 'မန္တလေး ရေဘေးကူညီကယ်ဆယ်ရေး အစီရင်ခံစာ', en: 'Flood Relief Report' }, date: '2024-05-15', type: 'Emergency', size: '1.8 MB' },
+  { id: 3, title: { mm: '၂၀၂၄ ပထမ ၆ လပတ် ဘဏ္ဍာရေးအစီရင်ခံစာ', en: 'Financial Report Q1-Q2 2024' }, date: '2024-07-10', type: 'Financial', size: '3.1 MB' },
+  { id: 4, title: { mm: '၂၀၂၄ ဒုတိယ ၆ လပတ် ဘဏ္ဍာရေးအစီရင်ခံစာ', en: 'Financial Report Q3-Q4 2024' }, date: '2025-01-05', type: 'Financial', size: '2.9 MB' }
+];
+
+const townshipsList = [
+  "Aungmyaythazan", "Chanayethazan", "Maha Aungmye", "Chanmyathazi", "Pyigyidagun", 
+  "Amarapura", "Patheingyi", "Pyin Oo Lwin", "Madaya", "Singu", "Mogok", 
+  "Thabeikkyin", "Kyaukse", "Sintgaing", "Myittha", "Tada-U", "Myingyan", 
+  "Taungtha", "Natogyi", "Kyaukpadaung", "Ngazun"
+];
+
+// --- MAIN APPLICATION ---
+
+const App = () => {
+  const [currentPage, setCurrentPage] = useState('home');
+  const [selectedNews, setSelectedNews] = useState(null);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [lang, setLang] = useState('mm'); // Default to Burmese
+  const qrSectionRef = useRef(null);
+
+  // Define Helper Functions before navigation structure
+  const navigateTo = (slug, data = null) => {
+    if (slug === 'news-detail') setSelectedNews(data);
+    setCurrentPage(slug);
+    setIsMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const scrollToQR = () => {
+    if (qrSectionRef.current) {
+      qrSectionRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  // 1. Navigation Links Structure (Safely initialized inside App)
+  const navLinks = [
+    { title: t.home[lang], slug: 'home' },
+    { 
+      title: t.about[lang], 
+      slug: 'about',
+      sub: [
+        { name: t.whoWeAre[lang], slug: 'who-we-are' },
+        { name: t.vision[lang], slug: 'vision' },
+        { name: t.mission[lang], slug: 'mission' },
+        { name: t.values[lang], slug: 'values' }
+      ]
+    },
+    { 
+      title: t.activity[lang], 
+      slug: 'activity',
+      sub: [
+        { name: t.reports[lang], slug: 'reports' },
+        { name: t.news[lang], slug: 'news' }
+      ]
+    },
+    { 
+      title: t.partnership[lang], 
+      slug: 'partnership',
+      sub: [
+        { name: t.workWithUs[lang], slug: 'work-with-us' },
+        { name: t.donationInfo[lang], slug: 'donation-info' }
+      ]
+    },
+    { title: t.contact[lang], slug: 'contact-us' }
+  ];
+
+  // 2. Component for Section Headers
+  const PageHeader = ({ title, subtitle }) => (
+    <div className="bg-slate-900 py-12 md:py-16 px-4 text-center text-white mb-10 shadow-inner relative overflow-hidden">
+      <div className="absolute inset-0 bg-red-800 opacity-10 transform -skew-y-3 translate-y-10"></div>
+      <h1 className="text-xl md:text-3xl lg:text-4xl font-black mb-4 tracking-tight leading-tight uppercase relative z-10 drop-shadow-md">
+        {title}
+      </h1>
+      {subtitle && (
+        <p className="text-slate-300 text-xs md:text-base max-w-4xl mx-auto font-medium opacity-90 leading-relaxed relative z-10 px-4">
+          {subtitle}
+        </p>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-white text-slate-800 font-sans selection:bg-red-100 selection:text-red-800">
+      {/* Navigation */}
+      <nav className="bg-white/95 backdrop-blur-md shadow-sm sticky top-0 z-50 border-b">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="flex justify-between items-center h-20">
+            {/* Brand Logo Area */}
+            <div className="flex items-center cursor-pointer space-x-3 shrink-0" onClick={() => navigateTo('home')}>
+              <div className="bg-red-700 p-2 rounded-xl shadow-lg shadow-red-100">
+                <Heart className="text-white w-6 h-6 md:w-7 md:h-7" />
+              </div>
+              <div className="flex flex-col">
+                <span className="font-black text-[11px] md:text-sm lg:text-base text-slate-900 leading-none tracking-tighter uppercase whitespace-nowrap">Emergency Management Committee</span>
+                <span className="text-[9px] md:text-[10px] text-red-600 font-black uppercase tracking-[0.3em]">Mandalay</span>
+              </div>
+            </div>
+
+            {/* Desktop Menu */}
+            <div className="hidden lg:flex items-center space-x-4">
+              {navLinks.map((link) => (
+                <div key={link.slug} className="relative group">
+                  {link.sub ? (
+                    <button className="flex items-center space-x-1 hover:text-red-700 font-bold transition-colors py-2 text-[10px] uppercase tracking-wide">
+                      <span>{link.title}</span>
+                      <ChevronDown size={12} className="group-hover:rotate-180 transition-transform" />
+                    </button>
+                  ) : (
+                    <button 
+                      className={`hover:text-red-700 font-bold transition-colors text-[10px] uppercase tracking-wide ${currentPage === link.slug ? 'text-red-700 underline underline-offset-8 decoration-2' : ''}`}
+                      onClick={() => navigateTo(link.slug)}
+                    >
+                      {link.title}
+                    </button>
+                  )}
+                  {link.sub && (
+                    <div className="absolute top-full left-0 bg-white shadow-2xl rounded-2xl py-3 w-64 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 border border-slate-100 translate-y-2 group-hover:translate-y-0 overflow-hidden">
+                      {link.sub.map((sub) => (
+                        <button
+                          key={sub.slug}
+                          className="block w-full text-left px-6 py-3 hover:bg-red-50 hover:text-red-700 transition-colors text-[10px] font-black uppercase tracking-wide"
+                          onClick={() => navigateTo(sub.slug)}
+                        >
+                          {sub.name}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+              
+              <div className="flex items-center bg-slate-100 rounded-full p-0.5 border ml-2">
+                <button onClick={() => setLang('mm')} className={`px-2 py-1 text-[9px] font-black rounded-full transition-all ${lang === 'mm' ? 'bg-red-700 text-white shadow-md' : 'text-slate-400'}`}>MM</button>
+                <button onClick={() => setLang('en')} className={`px-2 py-1 text-[9px] font-black rounded-full transition-all ${lang === 'en' ? 'bg-red-700 text-white shadow-md' : 'text-slate-400'}`}>EN</button>
+              </div>
+
+              <button onClick={() => navigateTo('donate')} className="bg-red-700 text-white px-5 py-2 rounded-full font-black hover:bg-red-800 transition-all shadow-md text-[10px] uppercase tracking-widest ml-2">
+                {t.donate[lang]}
+              </button>
+            </div>
+
+            {/* Mobile Toggle */}
+            <div className="lg:hidden">
+              <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="p-2 text-slate-600">
+                {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile Drawer */}
+        {isMenuOpen && (
+          <div className="lg:hidden bg-white border-t p-6 space-y-4 max-h-[calc(100vh-80px)] overflow-y-auto">
+             <div className="flex items-center bg-slate-100 rounded-full p-1 text-[10px] font-black mb-6 w-fit">
+                <button onClick={() => setLang('mm')} className={`px-4 py-1.5 rounded-full ${lang === 'mm' ? 'bg-red-700 text-white shadow-lg' : 'text-slate-400'}`}>MM</button>
+                <button onClick={() => setLang('en')} className={`px-4 py-1.5 rounded-full ${lang === 'en' ? 'bg-red-700 text-white shadow-lg' : 'text-slate-400'}`}>EN</button>
+              </div>
+            {navLinks.map((link) => (
+              <div key={link.slug} className="space-y-2">
+                {link.sub ? (
+                  <div className="pb-2">
+                    <p className="font-black text-slate-400 text-[10px] uppercase tracking-[0.2em] mb-2 px-2 border-l-2 border-red-700 ml-1">{link.title}</p>
+                    {link.sub.map((sub) => (
+                      <button key={sub.slug} className="block w-full text-left py-3 px-4 rounded-xl hover:bg-red-50 hover:text-red-700 transition-colors text-sm font-bold" onClick={() => navigateTo(sub.slug)}>
+                        {sub.name}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <button className="block w-full text-left py-3 px-4 rounded-xl hover:bg-red-50 font-black text-sm uppercase" onClick={() => navigateTo(link.slug)}>
+                    {link.title}
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </nav>
+
+      {/* Main Content Area */}
+      <main>
+        {currentPage === 'home' && (
+          <div>
+            {/* Hero Section */}
+            <div className="relative min-h-[450px] md:h-[600px] flex items-center justify-center text-center overflow-hidden">
+              <div className="absolute inset-0 bg-slate-900/70 z-10" />
+              <img src="https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&q=80&w=2000" className="absolute inset-0 w-full h-full object-cover" alt="Hero" />
+              <div className="relative z-20 px-4 max-w-7xl w-full">
+                <h1 className="text-[1.1rem] sm:text-2xl md:text-3xl lg:text-[2.6rem] xl:text-5xl font-black text-white mb-6 leading-tight uppercase tracking-tighter block w-full drop-shadow-2xl md:whitespace-nowrap px-2">
+                   {t.heroTitle[lang]}
+                </h1>
+                <p className="text-sm md:text-lg text-red-50 mb-10 max-w-2xl mx-auto font-medium opacity-90 leading-relaxed italic px-4">
+                  {t.heroSub[lang]}
+                </p>
+                <div className="flex flex-wrap justify-center gap-4">
+                  <button onClick={() => navigateTo('who-we-are')} className="bg-white text-slate-900 px-8 py-3.5 rounded-full font-black text-[10px] uppercase tracking-widest hover:bg-slate-50 shadow-xl transition-all">
+                    {t.about[lang]}
+                  </button>
+                  <button onClick={() => navigateTo('donate')} className="bg-red-700 text-white px-8 py-3.5 rounded-full font-black text-[10px] uppercase tracking-widest shadow-xl ring-4 ring-red-700/20 hover:bg-red-800 transition-all">
+                    {t.donate[lang]}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Quick Stats Grid */}
+            <div className="max-w-7xl mx-auto px-4 -mt-16 relative z-30 grid grid-cols-1 md:grid-cols-3 gap-6">
+              {[
+                { label: t.fundStat[lang], value: lang === 'mm' ? 'သိန်း ၅,၀၀၀+' : '500M+ Kyats', icon: DollarSign, slug: 'donate' },
+                { label: t.townships[lang], value: lang === 'mm' ? '၂၈' : '28', icon: MapPin, slug: 'township-map' },
+                { label: t.reportStat[lang], value: lang === 'mm' ? '၅၀+' : '50+', icon: BookOpen, slug: 'reports' }
+              ].map((stat, idx) => {
+                const Icon = stat.icon;
+                return (
+                  <div key={idx} onClick={() => navigateTo(stat.slug)} className="bg-white p-8 rounded-[32px] shadow-2xl shadow-slate-200/50 text-center border border-slate-50 flex flex-col items-center hover:-translate-y-2 transition-all cursor-pointer group">
+                    <div className="bg-red-50 p-5 rounded-2xl mb-4 text-red-700 group-hover:bg-red-700 group-hover:text-white transition-colors"><Icon size={36} /></div>
+                    <div className="text-3xl font-black text-slate-900 mb-1 tracking-tighter">{stat.value}</div>
+                    <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{stat.label}</div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Latest News Highlights */}
+            <div className="max-w-7xl mx-auto px-4 py-24">
+              <div className="flex justify-between items-end mb-12 border-b border-slate-100 pb-8">
+                <div className="flex flex-col">
+                  <h2 className="text-3xl font-black text-slate-900 mb-2 tracking-tighter uppercase">{t.news[lang]}</h2>
+                  <div className="w-16 h-1.5 bg-red-700 rounded-full"></div>
+                </div>
+                <button onClick={() => navigateTo('news')} className="text-red-700 font-black text-[10px] uppercase tracking-widest hover:underline decoration-2 underline-offset-8">All News →</button>
+              </div>
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
+                {newsData.slice(0, 3).map(item => (
+                  <div key={item.id} className="bg-white rounded-[40px] overflow-hidden shadow-sm hover:shadow-xl transition-all border border-slate-100 flex flex-col group h-full">
+                    <div className="h-60 overflow-hidden relative shrink-0">
+                      <img src={item.image} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="News Image" />
+                      <div className="absolute top-4 left-4 bg-red-700 text-white text-[9px] font-black uppercase px-3 py-1 rounded-full shadow-lg">{item.date}</div>
+                    </div>
+                    <div className="p-8 flex flex-col flex-grow">
+                      <div className="flex-grow mb-6">
+                        <h3 className="font-black text-lg md:text-xl leading-tight group-hover:text-red-700 transition-colors line-clamp-3 overflow-hidden min-h-[4.5rem]">
+                          {item.title[lang]}
+                        </h3>
+                      </div>
+                      <p className="text-slate-500 text-sm mb-8 line-clamp-3 leading-relaxed flex-grow">{item.content[lang]}</p>
+                      <button 
+                        onClick={() => navigateTo('news-detail', item)}
+                        className="bg-slate-50 text-red-700 px-6 py-3 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-red-700 hover:text-white transition-all w-full text-center"
+                      >
+                        {t.readMore[lang]}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Vision Page */}
+        {currentPage === 'vision' && (
+          <div className="max-w-5xl mx-auto px-4 mb-20">
+            <PageHeader title={t.vision[lang]} subtitle={lang === 'mm' ? "မန္တလေးဒေသ၏ ပိုမိုကောင်းမွန်သော အနာဂတ်အတွက် ကျွန်ုပ်တို့၏ မျှော်မှန်းချက်" : "Our vision for a resilient and dignified Mandalay Region"} />
+            <div className="bg-white p-12 md:p-20 rounded-[56px] shadow-sm border border-slate-100 text-center max-w-4xl mx-auto mb-20 relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-32 h-32 bg-red-50 rounded-br-full opacity-40"></div>
+              <div className="bg-red-50 w-28 h-28 rounded-full flex items-center justify-center mx-auto mb-10 shadow-inner"><Target className="text-red-700" size={56} /></div>
+              <p className="text-xl md:text-3xl font-black text-slate-900 mb-10 leading-[1.8] tracking-tight px-4">
+                {lang === 'mm' 
+                  ? '"ဘေးအန္တရာယ်များကို ကြိုတင်ပြင်ဆင်ပြီး အရေးပေါ်လူသားချင်းစာနာထောက်ထားမှု အကူအညီများကို ချက်ချင်းရရှိကာ လူတိုင်းအတွက် ဘေးကင်းလုံခြုံမှုနှင့် ဂုဏ်သိက္ခာကို အာမခံနိုင်သော၊ ဘေးဒဏ်ခံနိုင်ရည်ရှိသည့် မန္တလေးတိုင်းဒေသကြီးတစ်ခု ဖြစ်လာစေရန်။"'
+                  : '"To create a resilient Mandalay Region where communities are proactively prepared for crises and receive immediate humanitarian assistance, ensuring safety and dignity for all."'
+                }
+              </p>
+              <div className="w-16 h-1.5 bg-red-700 mx-auto rounded-full"></div>
+            </div>
+          </div>
+        )}
+
+        {/* Mission Page */}
+        {currentPage === 'mission' && (
+          <div className="max-w-5xl mx-auto px-4 mb-20">
+            <PageHeader title={t.mission[lang]} subtitle={lang === 'mm' ? "ကျွန်ုပ်တို့ အကောင်အထည်ဖော်ဆောင်ရွက်နေသော မဟာဗျူဟာမြောက် လုပ်ငန်းစဉ်များ" : "Core operational frameworks for humanitarian protection"} />
+            <div className="grid gap-6 mt-10 mb-20">
+              {[
+                { mm: "လူမှုအသိုက်အဝန်းအတွင်း ဖြစ်ပေါ်လာနိုင်သော အန္တရာယ်များနှင့် ထိခိုက်လွယ်မှုများကို ဖော်ထုတ်နိုင်သည့် ထိရောက်သော ကြိုတင်သတိပေးယန္တရားများကို ဖော်ဆောင်ရန်။", en: "To develop and implement effective early warning mechanisms that identify potential risks and vulnerabilities within communities.", icon: Activity },
+                { mm: "ဘေးအန္တရာယ်ကျရောက်ချိန်တွင် လူသားချင်းစာနာထောက်ထားမှု အကူအညီများကို အမြန်ဆုံး ပေးအပ်နိုင်မည့် စနစ်ကျသော အရေးပေါ်တုံ့ပြန်မှုဆိုင်ရာ မူဘောင်ကို တည်ထောင်ရန်။", en: "To establish a structured and efficient emergency response framework that ensures swift delivery of humanitarian assistance.", icon: Flag },
+                { mm: "ထိခိုက်လွယ်ဆုံးဖြစ်သည့် အမျိုးသမီးများ၊ ကလေးသူငယ်များနှင့် သက်ကြီးရွယ်အိုများကို ဦးစားပေးကာ အကူအညီများကို စဉ်ဆက်မပြတ် ထောက်ပံ့ပေးရန်။", en: "To provide ongoing humanitarian aid, prioritizing the needs of the most vulnerable populations.", icon: Heart },
+                { mm: "ဒေသခံပြည်သူများ အရေးပေါ်အခြေအနေများကို ထိရောက်စွာ တုံ့ပြန်နိုင်စွမ်း မြှင့်တင်ရန် ကြိုတင်ပြင်ဆင်မှု လှုပ်ရှားမှုများနှင့် သင်တန်းများ ပေးအပ်ရန်။", en: "To engage local communities in preparedness activities and training programs, enhancing their capacity.", icon: Users }
+              ].map((m, i) => {
+                const MIcon = m.icon;
+                return (
+                  <div key={i} className="flex flex-col md:flex-row items-start space-y-4 md:space-y-0 md:space-x-10 p-10 bg-white rounded-[40px] shadow-sm border border-slate-100 hover:border-red-200 transition-all group">
+                    <div className="bg-slate-900 text-white rounded-2xl h-16 w-16 flex items-center justify-center font-black text-2xl flex-shrink-0 group-hover:bg-red-700 transition-colors shadow-lg">
+                      <MIcon size={28} />
+                    </div>
+                    <div>
+                      <h4 className="text-[10px] font-black text-red-600 mb-2 uppercase tracking-widest italic">Strategic Objective 0{i+1}</h4>
+                      <p className="text-lg md:text-xl font-bold text-slate-800 leading-relaxed">{m[lang]}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Core Values Page */}
+        {currentPage === 'values' && (
+          <div className="max-w-6xl mx-auto px-4 mb-20">
+            <PageHeader title={t.values[lang]} subtitle={lang === 'mm' ? "ကျွန်ုပ်တို့ အဖွဲ့အစည်းမှ အလေးထား လိုက်နာကျင့်သုံးသော အခြေခံတန်ဖိုးထားချက်များ" : "Guiding principles that define our commitment"} />
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10 mt-10 mb-20">
+              {[
+                { en: 'Humanitarian Commitment', mm: 'လူသားချင်းစာနာမှုဆိုင်ရာ ကတိကဝတ်' },
+                { en: 'Community-centered approach', mm: 'လူထုကို ဗဟိုပြုသော ချဉ်းကပ်မှု' },
+                { en: 'Strategic Coordination', mm: 'မဟာဗျူဟာမြောက် ပူးပေါင်းညှိနှိုင်းမှု' },
+                { en: 'Operational Flexibility', mm: 'လိုက်လျောညီထွေရှိမှု' },
+                { en: 'Responsiveness', mm: 'လျင်မြန်စွာ တုံ့ပြန်ဆောင်ရွက်နိုင်မှု' },
+                { en: 'Inclusiveness', mm: 'အားလုံးပါဝင်နိုင်မှုကို အလေးထားမှု' }
+              ].map((v, i) => (
+                <div key={i} className="bg-white p-12 rounded-[40px] shadow-sm border border-slate-100 flex flex-col items-center text-center group hover:bg-red-700 transition-all duration-500 hover:-translate-y-2">
+                  <div className="mb-8 p-5 bg-red-50 rounded-[28px] group-hover:bg-white transition-colors shadow-inner"><Award className="text-red-700" size={36} /></div>
+                  <h3 className="text-base font-black text-slate-900 mb-3 uppercase tracking-tight group-hover:text-white h-12 flex items-center justify-center text-center">{v.en}</h3>
+                  <div className="w-12 h-1 bg-red-100 mb-4 group-hover:bg-white/40 rounded-full"></div>
+                  <p className="font-bold text-red-700 group-hover:text-red-50 tracking-wide text-lg">{v.mm}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Who We Are Page */}
+        {currentPage === 'who-we-are' && (
+          <div className="max-w-5xl mx-auto px-4 mb-20">
+            <PageHeader title={t.whoWeAre[lang]} />
+            <div className="bg-white rounded-[56px] shadow-sm border border-slate-100 p-10 md:p-16 mb-20">
+              <div className="prose prose-lg max-w-none text-slate-700 leading-relaxed font-medium">
+                <div className="flex items-center space-x-4 mb-12">
+                  <div className="bg-red-700 text-white p-4 rounded-2xl shadow-xl shadow-red-100"><History size={32} /></div>
+                  <h3 className="text-3xl font-black text-slate-900 tracking-tighter uppercase">{lang === 'mm' ? 'တည်ထောင်မှု နောက်ခံ' : 'Background & Establishments'}</h3>
+                </div>
+
+                <div className="space-y-10 text-base md:text-lg leading-loose">
+                  <p className="font-black text-slate-900 text-2xl border-l-8 border-red-700 pl-10 py-2 mb-10">
+                    {lang === 'mm' 
+                      ? 'မန္တလေးဒေသ အရေးပေါ်တုံ့ပြန်မှုကော်မတီ Mandalay (EMC – Mandalay) ကို ၂၀၂၃ ခုနှစ်၊ ဧပြီလတွင် စတင်တည်ထောင်ခဲ့ပါသည်။'
+                      : 'The Emergency Management Committee Mandalay (EMC – Mandalay) was established in April 2023.'
+                    }
+                  </p>
+                  <p>
+                    {lang === 'mm'
+                      ? 'လွှတ်တော်ကိုယ်စားလှယ်များ (MPs)၊ ဆရာဝန်များနှင့် ဆေးဘက်ဆိုင်ရာ ကျွမ်းကျင်ပညာရှင်များ ပါဝင်သော မိတ်ဖက်အဖွဲ့အစည်းများဖြင့် စုစည်းတည်ထောင်ထားခြင်းဖြစ်ပြီး၊ ပဋိပက္ခဒဏ်သင့် ပြည်သူများအတွက် ကာကွယ်ရေး ဝန်ဆောင်မှုများကို ပေးအပ်ရန် ရည်ရွယ်ပါသည်။'
+                      : 'Established by a coalition of stakeholders including MPs and medical professionals, the committee is dedicated to providing humanitarian assistance and civilian protection services.'
+                    }
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Reports Page */}
+        {currentPage === 'reports' && (
+          <div className="max-w-5xl mx-auto px-4 mb-20">
+            <PageHeader title={t.reports[lang]} subtitle={lang === 'mm' ? "ပွင့်လင်းမြင်သာမှုရှိသော လုပ်ငန်းဆောင်ရွက်မှု အစီရင်ခံစာများ" : "Review our documented progress in operations and finance"} />
+            <div className="bg-white rounded-[56px] shadow-2xl border divide-y divide-slate-100 overflow-hidden">
+              {reportsData.map((report) => (
+                <div key={report.id} className="p-10 md:p-14 flex flex-col md:flex-row md:items-center justify-between hover:bg-red-50/20 transition-all group">
+                  <div className="flex items-center space-x-8">
+                    <div className={`p-6 rounded-[32px] shadow-sm transition-all ${report.type === 'Financial' ? 'bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white' : 'bg-slate-100 text-slate-600 group-hover:bg-red-700 group-hover:text-white'}`}>
+                      {report.type === 'Financial' ? <DollarSign size={32} /> : <Download size={32} />}
+                    </div>
+                    <div>
+                      <h4 className="font-black text-xl md:text-2xl text-slate-900 group-hover:text-red-800 transition-colors tracking-tight">{report.title[lang]}</h4>
+                      <p className="text-[11px] font-black text-slate-400 uppercase tracking-[0.25em] mt-3">{report.type} • {report.date} • {report.size}</p>
+                    </div>
+                  </div>
+                  <button className={`mt-8 md:mt-0 px-10 py-4 rounded-full text-xs font-black uppercase tracking-widest shadow-xl flex items-center space-x-3 transition-all ${report.type === 'Financial' ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-slate-900 text-white hover:bg-red-700'}`}>
+                    <span>Download PDF</span> <ExternalLink size={16} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Map View */}
+        {currentPage === 'township-map' && (
+          <div className="max-w-7xl mx-auto px-4 mb-20">
+            <PageHeader title={t.mapTitle[lang]} subtitle={lang === 'mm' ? "မန္တလေးတိုင်းဒေသကြီးအတွင်းရှိ မြို့နယ် ၂၈ ခုတွင် ကယ်ဆယ်ရေးလုပ်ငန်းများ ဆောင်ရွက်လျက်ရှိပါသည်" : "Active humanitarian operations in 28 townships across the Mandalay region"} />
+            <div className="grid lg:grid-cols-2 gap-16 mt-10 items-center">
+              <div className="bg-white p-12 rounded-[64px] shadow-2xl border flex flex-col items-center group">
+                <svg viewBox="0 0 200 400" className="w-full h-[550px] drop-shadow-2xl transition-transform group-hover:scale-[1.02] duration-700" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M100 20 L120 40 L115 60 L130 80 L125 100 L140 120 L130 150 L140 180 L135 210 L145 240 L130 270 L110 290 L100 320 L90 350 L75 380 L60 350 L70 320 L65 290 L75 260 L60 230 L70 200 L55 170 L65 140 L50 110 L65 80 L60 50 L80 30 Z" fill="#F1F5F9" stroke="#CBD5E1" strokeWidth="1" />
+                  <path d="M95 120 L115 125 L120 150 L110 170 L90 165 L85 140 Z" fill="#B91C1C" className="animate-pulse" />
+                  <circle cx="102" cy="145" r="4" fill="white" />
+                </svg>
+              </div>
+              <div className="space-y-12">
+                <div className="flex items-center space-x-4">
+                  <div className="bg-slate-900 text-white p-4 rounded-2xl"><MapIcon size={32} /></div>
+                  <h3 className="text-4xl font-black text-slate-900 tracking-tighter uppercase">{t.districts[lang]}</h3>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 h-[500px] overflow-y-auto pr-6 scrollbar-thin scrollbar-thumb-slate-200">
+                  {townshipsList.map((township, i) => (
+                    <div key={i} className="bg-white p-5 rounded-[32px] border border-slate-100 shadow-sm flex items-center space-x-4 hover:border-red-600 transition-all">
+                      <div className="w-3 h-3 bg-red-700 rounded-full"></div>
+                      <span className="text-base font-black text-slate-800 tracking-tight">{township}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Partnership Page */}
+        {currentPage === 'work-with-us' && (
+           <div className="max-w-7xl mx-auto px-4 mb-20">
+              <PageHeader title={t.workWithUs[lang]} subtitle={lang === 'mm' ? "အရင်းအမြစ်များနှင့် နည်းပညာများ မျှဝေခြင်းဖြင့် မန္တလေးဒေသကို အတူတကွ ကာကွယ်စောင့်ရှောက်ကြစို့" : "Strategic partnerships to strengthen ground-level response"} />
+              <div className="grid lg:grid-cols-2 gap-20">
+                <div className="space-y-12">
+                   <h3 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tighter uppercase leading-none">{t.collabTitle[lang]}</h3>
+                   <p className="text-xl text-slate-600 font-bold leading-relaxed italic">{t.collabDesc[lang]}</p>
+                   
+                   <div className="grid gap-8 mt-10">
+                      <div className="flex items-center space-x-8 bg-white p-10 rounded-[40px] shadow-sm border border-slate-100 hover:scale-[1.03] transition-all group">
+                        <div className="bg-red-700 text-white p-5 rounded-3xl shadow-xl"><Share2 size={32} /></div>
+                        <div>
+                          <h4 className="font-black text-xl text-slate-900 uppercase tracking-tight">{t.resourceSharing[lang]}</h4>
+                          <p className="text-slate-500 font-medium">{lang === 'mm' ? 'ကွင်းဆင်းလုပ်ငန်းများအတွက် အရင်းအမြစ်များ မျှဝေခြင်း' : 'Supply lines for humanitarian missions'}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center space-x-8 bg-white p-10 rounded-[40px] shadow-sm border border-slate-100 hover:scale-[1.03] transition-all group">
+                        <div className="bg-slate-900 text-white p-5 rounded-3xl shadow-xl"><Wrench size={32} /></div>
+                        <div>
+                          <h4 className="font-black text-xl text-slate-900 uppercase tracking-tight">{t.technicalSupport[lang]}</h4>
+                          <p className="text-slate-500 font-medium">{lang === 'mm' ? 'စနစ်ကျသော အရေးပေါ်တုံ့ပြန်မှုအတွက် နည်းပညာပိုင်း ပံ့ပိုးမှု' : 'Technical and IT coordination'}</p>
+                        </div>
+                      </div>
+                   </div>
+                </div>
+
+                <div className="bg-white p-14 rounded-[64px] shadow-2xl border border-slate-50 relative overflow-hidden">
+                   <div className="absolute top-0 right-0 w-48 h-48 bg-red-50 rounded-bl-full opacity-50"></div>
+                   <h4 className="text-2xl font-black mb-12 text-slate-900 tracking-tighter uppercase relative z-10">{t.proposalTitle[lang]}</h4>
+                   <form className="space-y-8 relative z-10">
+                      <input type="text" placeholder={t.proposalName[lang]} className="w-full p-6 bg-slate-50 rounded-[28px] border-none focus:ring-4 focus:ring-red-100 font-black text-slate-800" />
+                      <input type="email" placeholder={t.proposalEmail[lang]} className="w-full p-6 bg-slate-50 rounded-[28px] border-none focus:ring-4 focus:ring-red-100 font-black text-slate-800" />
+                      <textarea placeholder={t.proposalDesc[lang]} className="w-full p-6 bg-slate-50 rounded-[28px] border-none h-40 focus:ring-4 focus:ring-red-100 font-black text-slate-800"></textarea>
+                      <button className="w-full bg-slate-900 text-white py-6 rounded-[28px] font-black shadow-2xl uppercase tracking-[0.2em] text-[10px] hover:bg-red-700 transition-all">{t.submitInquiry[lang]}</button>
+                   </form>
+                </div>
+              </div>
+              
+              <div className="mt-20 text-center">
+                 <p className="text-[10px] font-black uppercase text-slate-400 tracking-[0.3em] mb-10">Strategic Alliances</p>
+                 <div className="bg-white p-12 rounded-[56px] shadow-sm border border-slate-100 mb-20 overflow-hidden">
+                    <div className="flex items-center justify-center space-x-20 animate-marquee whitespace-nowrap">
+                       {['AFCC', 'MERCU', 'NUG'].map((name, idx) => (
+                          <div key={idx} className="flex flex-col items-center space-y-4 px-12 group">
+                            <div className="p-8 bg-slate-50 rounded-[40px] shadow-inner group-hover:bg-red-50 transition-colors">
+                               <Globe size={48} className="text-slate-300 group-hover:text-red-700 transition-colors" />
+                            </div>
+                            <span className="font-black text-2xl text-slate-300 group-hover:text-slate-900 transition-colors uppercase tracking-tighter">{name}</span>
+                          </div>
+                       ))}
+                       {/* Duplicated for marquee */}
+                       {['AFCC', 'MERCU', 'NUG'].map((name, idx) => (
+                          <div key={`dup-${idx}`} className="flex flex-col items-center space-y-4 px-12 group">
+                            <div className="p-8 bg-slate-50 rounded-[40px] shadow-inner group-hover:bg-red-50 transition-colors">
+                               <Globe size={48} className="text-slate-300 group-hover:text-red-700 transition-colors" />
+                            </div>
+                            <span className="font-black text-2xl text-slate-300 group-hover:text-slate-900 transition-colors uppercase tracking-tighter">{name}</span>
+                          </div>
+                       ))}
+                    </div>
+                 </div>
+              </div>
+           </div>
+        )}
+
+        {/* News List Page */}
+        {currentPage === 'news' && (
+          <div className="max-w-7xl mx-auto px-4 mb-20">
+            <PageHeader title={t.news[lang]} subtitle={lang === 'mm' ? "ကျွန်ုပ်တို့၏ လတ်တလော လှုပ်ရှားမှုများနှင့် သတင်းအချက်အလက်များ" : "On-ground updates and humanitarian press releases"} />
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10 mt-10">
+              {newsData.map(item => (
+                <div key={item.id} className="bg-white rounded-[48px] overflow-hidden shadow-sm hover:shadow-2xl transition-all border border-slate-50 group flex flex-col">
+                  <div className="h-72 overflow-hidden relative shrink-0">
+                    <img src={item.image} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="News Image" />
+                  </div>
+                  <div className="p-10 flex flex-col flex-grow">
+                    <div className="text-red-600 text-[11px] font-black uppercase mb-4 tracking-[0.2em]">{item.date}</div>
+                    <h3 className="font-black text-2xl mb-8 leading-tight group-hover:text-red-700 transition-colors line-clamp-3 min-h-[4.5rem]">
+                       {item.title[lang]}
+                    </h3>
+                    <p className="text-slate-500 text-sm mb-10 line-clamp-3 font-medium leading-relaxed">{item.content[lang]}</p>
+                    <button 
+                      onClick={() => navigateTo('news-detail', item)}
+                      className="text-red-700 font-black text-xs uppercase tracking-widest hover:underline decoration-4 underline-offset-[12px]"
+                    >
+                      {t.readMore[lang]} →
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* News Detail Page */}
+        {currentPage === 'news-detail' && selectedNews && (
+          <div className="max-w-4xl mx-auto px-4 mt-12 mb-20">
+            <button onClick={() => navigateTo('news')} className="flex items-center space-x-2 text-red-700 font-black text-[10px] uppercase tracking-widest mb-10 hover:translate-x-[-8px] transition-transform">
+              <ArrowLeft size={16} /> <span>{t.backToNews[lang]}</span>
+            </button>
+            <div className="bg-white rounded-[64px] overflow-hidden shadow-2xl border border-slate-50">
+              <img src={selectedNews.image} className="w-full h-[400px] md:h-[500px] object-cover" alt="Detail" />
+              <div className="p-10 md:p-20">
+                <div className="text-slate-400 font-black text-[10px] tracking-[0.3em] mb-12 uppercase">Press Release • {selectedNews.date}</div>
+                <h1 className="text-3xl md:text-5xl lg:text-6xl font-black text-slate-900 mb-16 leading-tight tracking-tighter">
+                   {selectedNews.title[lang]}
+                </h1>
+                <div className="text-slate-700 text-lg md:text-xl font-medium leading-[2.2] space-y-12 whitespace-pre-line">
+                   {selectedNews.content[lang]}
+                </div>
+                <div className="mt-20 pt-16 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-10">
+                   <div className="flex space-x-6">
+                     <a href={facebookUrl} target="_blank" rel="noopener noreferrer" className="p-5 bg-slate-50 rounded-[24px] hover:bg-[#1877F2] hover:text-white transition-all shadow-sm flex items-center justify-center"><Facebook size={24}/></a>
+                     <button className="p-5 bg-slate-50 rounded-[24px] hover:bg-[#229ED9] hover:text-white transition-all shadow-sm flex items-center justify-center"><Send size={24}/></button>
+                   </div>
+                   <button onClick={() => navigateTo('donate')} className="bg-red-700 text-white px-12 py-5 rounded-[24px] font-black text-[10px] uppercase tracking-widest shadow-2xl shadow-red-100 hover:bg-red-800 transition-all">Support EMC Missions</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Donation Page */}
+        {(currentPage === 'donation-info' || currentPage === 'donate') && (
+          <div className="max-w-5xl mx-auto px-4 mb-20">
+            <PageHeader title={t.donationInfo[lang]} subtitle={lang === 'mm' ? "သင်၏ လှူဒါန်းမှုဖြင့် အရပ်သားကာကွယ်ရေးနှင့် အရေးပေါ်ကယ်ဆယ်ရေးလုပ်ငန်းများကို ကူညီပါ" : "Ensuring your contributions reach the frontline effectively"} />
+            
+            <div className="grid lg:grid-cols-3 gap-12">
+              <div className="lg:col-span-2 space-y-12">
+                <div className="bg-white p-12 md:p-16 rounded-[56px] shadow-sm border border-slate-100">
+                  <h3 className="text-3xl font-black mb-12 flex items-center space-x-5 text-slate-900 tracking-tight uppercase">
+                    <div className="bg-red-700 p-3 rounded-2xl text-white shadow-xl"><CreditCard size={32}/></div>
+                    <span>{t.bankDetails[lang]}</span>
+                  </h3>
+                  <div className="space-y-8">
+                    {[
+                      { name: 'Spring Development Bank (SDB)', acc: 'Official SDB Account', holder: 'EMC (Mandalay)' },
+                      { name: 'NUG Pay', acc: 'EMC Official Wallet', holder: 'Verification via QR' }
+                    ].map((method, i) => (
+                      <div key={i} className="flex flex-col sm:flex-row justify-between items-start sm:items-center p-10 bg-slate-50 rounded-[48px] border border-slate-100 hover:bg-white transition-all group shadow-sm">
+                        <div className="mb-6 sm:mb-0">
+                          <p className="text-[11px] font-black text-red-600 uppercase tracking-[0.25em] mb-3">{method.name}</p>
+                          <p className="text-2xl md:text-3xl font-black text-slate-900 tracking-tighter">{method.acc}</p>
+                        </div>
+                        <button onClick={scrollToQR} className="bg-red-700 text-white p-5 rounded-full shadow-2xl transition-all hover:scale-110 active:scale-95 group-hover:bg-red-800 border-4 border-white flex items-center justify-center"><ArrowRight size={32} /></button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="bg-emerald-600 text-white p-14 rounded-[56px] shadow-2xl relative overflow-hidden group">
+                  <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full -mr-40 -mt-40 transition-transform group-hover:scale-110 duration-1000"></div>
+                  <div className="flex items-center space-x-6 mb-8 relative z-10">
+                    <ShieldCheck size={56} className="drop-shadow-lg" />
+                    <h3 className="text-3xl font-black tracking-tighter uppercase">{t.transparency[lang]}</h3>
+                  </div>
+                  <p className="text-xl leading-relaxed opacity-95 mb-12 font-medium relative z-10">
+                    {t.transDesc[lang]}
+                  </p>
+                  <button onClick={() => navigateTo('reports')} className="bg-white text-emerald-800 px-10 py-4 rounded-3xl font-black text-[10px] uppercase tracking-widest shadow-2xl relative z-10 hover:bg-slate-50 transition-all flex items-center space-x-3">
+                    <BookOpen size={20} /> <span>{t.auditBtn[lang]}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-10" ref={qrSectionRef}>
+                 <div className="bg-white p-12 rounded-[56px] shadow-2xl border border-slate-50 text-center sticky top-28">
+                    <p className="font-black text-slate-400 text-[11px] uppercase tracking-[0.3em] mb-12">Wallet QR Codes</p>
+                    <div className="space-y-12">
+                      <div className="group">
+                        <div className="bg-slate-50 aspect-square rounded-[48px] mb-6 border-4 border-dashed border-slate-100 flex items-center justify-center p-8 group-hover:border-red-200 transition-colors">
+                           <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=SDB-EMC-Mandalay" className="w-full opacity-40 group-hover:opacity-100 transition-opacity" alt="SDB" />
+                        </div>
+                        <p className="text-[10px] font-black text-red-700 uppercase tracking-widest">SDB QR</p>
+                      </div>
+                      <div className="group">
+                        <div className="bg-slate-50 aspect-square rounded-[48px] mb-6 border-4 border-dashed border-slate-100 flex items-center justify-center p-8 group-hover:border-red-200 transition-colors">
+                           <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=NUGPAY-EMC-Mandalay" className="w-full opacity-40 group-hover:opacity-100 transition-opacity" alt="NUGPay" />
+                        </div>
+                        <p className="text-[10px] font-black text-red-700 uppercase tracking-widest">NUG Pay QR</p>
+                      </div>
+                    </div>
+                 </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Contact Page */}
+        {currentPage === 'contact-us' && (
+          <div className="max-w-7xl mx-auto px-4 mb-20">
+            <PageHeader title={t.contact[lang]} subtitle={lang === 'mm' ? "ကျွန်ုပ်တို့၏ တုံ့ပြန်ရေးအဖွဲ့နှင့် တိုက်ရိုက် ဆက်သွယ်မေးမြန်းနိုင်ပါသည်။" : "Direct access to our coordination hub for support"} />
+            <div className="grid lg:grid-cols-2 gap-24 mt-10">
+              <div className="space-y-16">
+                 <h3 className="text-5xl font-black tracking-tighter text-slate-900 uppercase leading-none">Emergency <br/><span className="text-red-700">Digital Hub</span></h3>
+                 <div className="space-y-12">
+                    <div className="flex items-start space-x-8 group">
+                       <div className="bg-white p-7 rounded-[32px] shadow-2xl text-red-700 border border-slate-50 group-hover:scale-110 transition-transform flex items-center justify-center"><Phone size={40}/></div>
+                       <div>
+                          <p className="text-[11px] font-black text-slate-400 uppercase tracking-[0.3em] mb-2">{t.hotline[lang]}</p>
+                          <p className="text-4xl font-black text-slate-900 tracking-tight leading-none">၀၉-၁၂၃၄၅၆၇၈</p>
+                       </div>
+                    </div>
+                    <div className="flex items-start space-x-8 group">
+                       <div className="bg-white p-7 rounded-[32px] shadow-2xl text-red-700 border border-slate-50 group-hover:scale-110 transition-transform flex items-center justify-center"><Mail size={40}/></div>
+                       <div>
+                          <p className="text-[11px] font-black text-slate-400 uppercase tracking-[0.3em] mb-2">Official Email</p>
+                          <p className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight leading-none overflow-hidden text-ellipsis whitespace-nowrap">{contactEmail}</p>
+                       </div>
+                    </div>
+                    <div className="pt-10">
+                       <p className="text-[11px] font-black text-slate-400 uppercase tracking-[0.4em] mb-12 ml-2">Digital Presence</p>
+                       <div className="grid grid-cols-3 gap-8">
+                          <a href={facebookUrl} target="_blank" rel="noopener noreferrer" className="bg-[#1877F2] text-white p-10 rounded-[48px] shadow-2xl hover:-translate-y-4 transition-all flex justify-center items-center"><Facebook size={40}/></a>
+                          <a href="#" className="bg-[#FF0000] text-white p-10 rounded-[48px] shadow-2xl hover:-translate-y-4 transition-all flex justify-center items-center"><Youtube size={40}/></a>
+                          <a href="#" className="bg-[#229ED9] text-white p-10 rounded-[48px] shadow-2xl hover:-translate-y-4 transition-all flex justify-center items-center"><Send size={40}/></a>
+                       </div>
+                    </div>
+                 </div>
+              </div>
+              <div className="bg-white p-14 md:p-20 rounded-[72px] shadow-2xl border border-slate-50 relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-48 h-48 bg-red-50 rounded-bl-full opacity-50"></div>
+                <h4 className="text-3xl font-black mb-12 tracking-tight text-slate-900 uppercase">{t.sendMessage[lang]}</h4>
+                <form className="space-y-8 relative z-10">
+                   <div className="space-y-2">
+                      <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest ml-2">{t.fullName[lang]}</label>
+                      <input type="text" placeholder="..." className="w-full p-6 bg-slate-50 rounded-[28px] border-none focus:ring-4 focus:ring-red-100 font-bold" />
+                   </div>
+                   <div className="space-y-2">
+                      <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest ml-2">Message</label>
+                      <textarea placeholder={t.messagePlace[lang]} className="w-full p-6 bg-slate-50 rounded-[28px] border-none h-56 focus:ring-4 focus:ring-red-100 font-bold"></textarea>
+                   </div>
+                   <button className="w-full bg-slate-950 text-white py-6 rounded-[28px] font-black shadow-2xl hover:bg-red-700 transition-all uppercase tracking-widest text-sm flex items-center justify-center space-x-4"><Send size={24} /> <span>{t.dispatch[lang]}</span></button>
+                </form>
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* Footer */}
+      <footer className="bg-slate-950 text-slate-500 py-32 px-6 border-t border-slate-900">
+        <div className="max-w-7xl mx-auto grid md:grid-cols-4 gap-24">
+          <div className="col-span-1 md:col-span-2 space-y-12">
+            <div className="flex items-center space-x-5">
+              <div className="bg-red-700 p-3 rounded-2xl shadow-xl"><Heart className="text-white w-8 h-8" /></div>
+              <div><span className="font-black text-2xl text-white tracking-tighter uppercase block leading-none">Emergency Management Committee</span><span className="text-[11px] text-red-600 font-black uppercase tracking-[0.5em] mt-2 block">Mandalay</span></div>
+            </div>
+            <p className="max-w-lg leading-relaxed text-lg font-medium opacity-70">
+              {lang === 'mm' 
+                ? 'မန္တလေးဒေသတွင်း ဘေးအန္တရာယ်စီမံခန့်ခွဲမှုနှင့် အရေးပေါ်ကယ်ဆယ်ရေးလုပ်ငန်းများကို အများပြည်သူနှင့်အတူ ပူးပေါင်းဆောင်ရွက်နေသော NGO အဖွဲ့အစည်းဖြစ်ပါသည်။'
+                : 'An NGO collaborating with the public to manage disasters and provide emergency relief services across the Mandalay region.'}
+            </p>
+            <div className="flex space-x-6 pt-4">
+               <a href={facebookUrl} target="_blank" rel="noopener noreferrer" className="p-4 bg-slate-900 rounded-xl hover:bg-red-700 hover:text-white transition-all shadow-lg flex items-center justify-center"><Facebook size={20} /></a>
+               <a href="#" className="p-4 bg-slate-900 rounded-xl hover:bg-red-700 hover:text-white transition-all shadow-lg flex items-center justify-center"><Youtube size={20} /></a>
+               <a href="#" className="p-4 bg-slate-900 rounded-xl hover:bg-red-700 hover:text-white transition-all shadow-lg flex items-center justify-center"><Send size={20} /></a>
+            </div>
+          </div>
+          <div>
+            <h4 className="text-white font-black mb-12 uppercase text-[11px] tracking-[0.5em] opacity-40">Main Resources</h4>
+            <ul className="space-y-6 text-xs font-black uppercase tracking-widest">
+              <li className="hover:text-red-500 cursor-pointer transition-colors" onClick={() => navigateTo('home')}>Home</li>
+              <li className="hover:text-red-500 cursor-pointer transition-colors" onClick={() => navigateTo('vision')}>Vision</li>
+              <li className="hover:text-red-500 cursor-pointer transition-colors" onClick={() => navigateTo('mission')}>Mission</li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="text-white font-black mb-12 uppercase text-[11px] tracking-[0.5em] opacity-40">Frontline Support</h4>
+            <ul className="space-y-6 text-xs font-black uppercase tracking-widest">
+              <li className="hover:text-red-500 cursor-pointer transition-colors" onClick={() => navigateTo('donate')}>Donate Now</li>
+              <li className="flex items-center space-x-3 text-red-600 transition-opacity hover:opacity-80 lowercase font-bold tracking-tight">
+                <Mail size={16} /> <span>{contactEmail}</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div className="max-w-7xl mx-auto mt-32 pt-16 border-t border-slate-900 text-center text-[10px] font-black uppercase tracking-[0.4em] text-slate-700">
+          <span>© 2026 Emergency Management Committee (Mandalay).</span>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default App;
